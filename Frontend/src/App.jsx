@@ -200,11 +200,16 @@ export default function App() {
       }
 
       const result = await response.json()
+      const enrichedResult = {
+        ...result,
+        problemStatement: result.problemStatement || problem,
+        mySolution: result.mySolution || solution,
+      }
 
       const newEntry = {
         id: `local-${Date.now()}`,
 
-        title: truncate(problem),
+        title: truncate(result.title || problem),
 
         icon: DEFAULT_NEW_ANALYSIS_ICON,
 
@@ -217,7 +222,7 @@ export default function App() {
 
         date: formatToday(),
 
-        resultData: result,
+        resultData: enrichedResult,
 
         problemStatement: problem,
 
@@ -231,7 +236,7 @@ export default function App() {
       ])
 
       // Open result
-      openResult(result)
+      openResult(enrichedResult)
 
     } catch (error) {
       console.error(
@@ -309,28 +314,30 @@ export default function App() {
 
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-[var(--bg)] text-[var(--ink)]">
+    <div className="flex h-screen flex-col overflow-hidden bg-[var(--bg)] text-[var(--ink)] print:h-auto print:overflow-visible">
 
       {/* =========================================
-          FIXED SIDEBAR
+          TOP NAVIGATION SHELL
       ========================================== */}
-      <Sidebar active={sidebarActive} onNavigate={setPage} />
+      <Sidebar
+        active={sidebarActive}
+        onNavigate={setPage}
+        onOpenCommandBar={() => setIsCommandBarOpen(true)}
+      />
 
 
       {/* =========================================
           SCROLLABLE MAIN AREA
       ========================================== */}
-      <main
-        className="relative min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden bg-[linear-gradient(135deg,var(--bg)_0%,var(--bg-edge)_100%)]"
-      >
+      <main className="relative min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden bg-[var(--bg)] print:overflow-visible print:bg-white">
         <div
           className="
             mx-auto
             w-full
-            max-w-[1500px]
+            max-w-[1240px]
             px-4
-            pb-8
-            pt-5
+            pb-12
+            pt-3
             sm:px-6
             lg:px-8
           "
@@ -340,8 +347,10 @@ export default function App() {
               DASHBOARD
           ====================================== */}
           {page === 'dashboard' && (
-            <>
+            <div className="space-y-6">
               <PageHeader
+                analyses={analyses}
+                savedIdeas={savedIdeas}
                 onStartAnalysis={() =>
                   setPage('new-analysis')
                 }
@@ -350,27 +359,34 @@ export default function App() {
                 }
               />
 
-              <DashboardStats analyses={analyses} savedIdeas={savedIdeas} />
-
               <div
                 className="
                   grid
                   grid-cols-1
                   gap-6
-                  xl:grid-cols-[minmax(0,1fr)_360px]
+                  xl:grid-cols-[minmax(0,1fr)_350px]
                 "
               >
-                <RecentAnalyses
-                  analyses={analyses}
-                  onSelect={handleSelectAnalysis}
-                  onViewAll={() =>
-                    setPage('my-analyses')
+                <div className="space-y-6 min-w-0">
+                  <DashboardStats analyses={analyses} savedIdeas={savedIdeas} />
+
+                  <RecentAnalyses
+                    analyses={analyses}
+                    onSelect={handleSelectAnalysis}
+                    onViewAll={() =>
+                      setPage('my-analyses')
+                    }
+                  />
+                </div>
+
+                <HowItWorks
+                  analysesCount={analyses.length}
+                  onStartAnalysis={() =>
+                    setPage('new-analysis')
                   }
                 />
-
-                <HowItWorks />
               </div>
-            </>
+            </div>
           )}
 
 
