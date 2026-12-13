@@ -1,4 +1,5 @@
-const express = require("express");
+import express from "express";
+import analysisRoutes from "./routes/analysisroutes.mjs"; // or .js if that's the actual filename
 
 const app = express();
 
@@ -24,8 +25,6 @@ app.use((req, res, next) => {
 
 app.use(express.json());
 
-const analysisRoutes = require("./routes/analysisroutes");
-
 app.use("/api", analysisRoutes);
 
 app.get("/api/health", (req, res) => {
@@ -34,4 +33,4 @@ app.get("/api/health", (req, res) => {
   });
 });
 
-module.exports = app;
+export default app;

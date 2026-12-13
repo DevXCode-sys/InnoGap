@@ -4,7 +4,7 @@
 const RATE_LIMIT_WINDOW_MS = parseInt(process.env.RATE_LIMIT_WINDOW_MS || "60000", 10); // 1 minute
 const RATE_LIMIT_MAX = parseInt(process.env.RATE_LIMIT_MAX || "10", 10); // 10 requests per window
 
-const rateLimiter = (options = {}) => {
+export const rateLimiter = (options = {}) => {
   const windowMs = options.windowMs || RATE_LIMIT_WINDOW_MS;
   const max = options.max || RATE_LIMIT_MAX;
   const store = options.store || new Map();
@@ -56,8 +56,4 @@ const rateLimiter = (options = {}) => {
 
     next();
   };
-};
-
-module.exports = {
-  rateLimiter
 };

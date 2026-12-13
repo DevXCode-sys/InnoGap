@@ -4,7 +4,7 @@
  * AI analysis to the Python FastAPI backend service.
  */
 
-const getFastApiBaseUrl = () => {
+export const getFastApiBaseUrl = () => {
   return (
     process.env.FASTAPI_BASE_URL ||
     process.env.AI_SERVICE_URL ||
@@ -12,11 +12,11 @@ const getFastApiBaseUrl = () => {
   ).replace(/\/+$/, "");
 };
 
-const getFastApiTimeout = () => {
+export const getFastApiTimeout = () => {
   return parseInt(process.env.FASTAPI_TIMEOUT_MS || "300000", 10);
 };
 
-const analyzeProblem = async (req, res) => {
+export const analyzeProblem = async (req, res) => {
   try {
     const { ProblemStatement, MySolution } = req.body || {};
 
@@ -96,10 +96,4 @@ const analyzeProblem = async (req, res) => {
       message: error.message
     });
   }
-};
-
-module.exports = {
-  analyzeProblem,
-  getFastApiBaseUrl,
-  getFastApiTimeout
 };

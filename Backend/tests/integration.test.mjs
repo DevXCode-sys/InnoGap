@@ -1,7 +1,7 @@
-const { test, describe, before, after } = require("node:test");
-const assert = require("node:assert");
-const http = require("node:http");
-const app = require("../src/app");
+import { test, describe, before, after } from "node:test";
+import assert from "node:assert";
+import http from "node:http";
+import app from "../src/app.mjs";
 
 describe("InnoGap Backend Integration Tests", () => {
   let server;
@@ -193,8 +193,8 @@ describe("InnoGap Backend Integration Tests", () => {
   });
 
   test("Rate limiter enforces request limits and returns 429", async () => {
-    const { rateLimiter } = require("../src/middlewares/rateLimiter");
-    const express = require("express");
+    const { rateLimiter } = await import("../src/middlewares/rateLimiter.mjs");
+    const { default: express } = await import("express");
     const testApp = express();
     testApp.use(express.json());
     testApp.use(rateLimiter({ max: 2, windowMs: 1000 }));
